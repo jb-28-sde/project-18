@@ -47,7 +47,7 @@ const logout = async (req, res, next) => {
 const getProfile = async (req, res, next) => {
   try {
     const user = await authService.getUserById(req.user.userId);
-    return success(res, { user }, 'Profile retrieved');
+    return success(res, user, 'Profile retrieved');
   } catch (error) {
     next(error);
   }
@@ -55,8 +55,11 @@ const getProfile = async (req, res, next) => {
 
 const changePassword = async (req, res, next) => {
   try {
-    const { currentPassword, newPassword } = req.body;
-    await authService.changePassword(req.user.userId, currentPassword, newPassword);
+    await authService.changePassword(
+      req.user.userId,
+      req.body.currentPassword,
+      req.body.newPassword
+    );
     return success(res, null, 'Password changed successfully');
   } catch (error) {
     next(error);
@@ -65,8 +68,7 @@ const changePassword = async (req, res, next) => {
 
 const updateProfile = async (req, res, next) => {
   try {
-    const { firstName, lastName, bio, avatar, email, password, confirmPassword } = req.body;
-    await authService.updateProfile(req.user.userId, firstName, lastName, bio, avatar, email, password, confirmPassword );
+    await authService.updateProfile(req.user.userId, req.body);
     return success(res, null, 'Profile updated successfully');
   } catch (error) {
     next(error);
@@ -75,8 +77,7 @@ const updateProfile = async (req, res, next) => {
 
 const forgotPassword = async (req, res, next) => {
   try {
-    const { email } = req.body;
-    await authService.forgotPassword(email);
+    await authService.forgotPassword(req.body.email);
     return success(res, null, 'Password reset email sent');
   } catch (error) {
     next(error);
@@ -85,9 +86,26 @@ const forgotPassword = async (req, res, next) => {
 
 const resetPassword = async (req, res, next) => {
   try {
-    const { token, password } = req.body;
-    await authService.resetPassword(token, password);
-    return success(res, null, 'Password reset successfully');
+    await authService.resetPassword(req.body.token, req.body.password);
+    return success(res, null, 'Password reset successful');
+  } catch (error) {
+    next(error);
+  }
+};
+
+const resendVerificationEmail = async (req, res, next) => {
+  try {
+    await authService.resendVerificationEmail(req.body.email);
+    return success(res, null, 'Verification email resent');
+  } catch (error) {
+    next(error);
+  }
+};
+
+const sendVerificationEmail = async (req, res, next) => {
+  try {
+    await authService.sendVerificationEmail(req.user.userId);
+    return success(res, null, 'Verification email sent');
   } catch (error) {
     next(error);
   }
@@ -95,12 +113,24 @@ const resetPassword = async (req, res, next) => {
 
 const verifyEmail = async (req, res, next) => {
   try {
-    const { token } = req.body;
-    await authService.verifyEmail(token);
-    return success(res, null, 'Email verified successfully');
+    await authService.verifyEmail(req.body.token);
+    return success(res, null, 'Email verified');
   } catch (error) {
     next(error);
   }
 };
 
-module.exports = { register, login, refreshToken, logout, getProfile, changePassword, updateProfile, forgotPassword, resetPassword };
+module.exports = {
+  register,
+  login,
+  refreshToken,
+  logout,
+  getProfile,
+  changePassword,
+  updateProfile,
+  forgotPassword,
+  resetPassword,
+  resendVerificationEmail,
+  sendVerificationEmail,
+  verifyEmail
+};

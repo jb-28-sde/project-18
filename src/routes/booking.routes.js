@@ -4,29 +4,41 @@
 
 const express = require('express');
 const router = express.Router();
+
 const bookingController = require('../controllers/booking.controller');
-const { authenticate, adminOnly } = require('../middleware/auth.middleware');
+const { authenticate } = require('../middleware/auth.middleware');
 const validate = require('../middleware/validate.middleware');
 const {
-  initiateBookingValidator,
-  confirmBookingValidator,
+  createBookingValidator,
   cancelBookingValidator,
+  getMovieBookingsValidator
 } = require('../validators/booking.validator');
 
-// All booking routes require authentication
-router.use(authenticate);
+// CREATE booking
+router.post(
+  '/',
+  authenticate,
+  createBookingValidator,
+  validate,
+  bookingController.createBooking
+);
 
-// Customer routes
-router.post('/', initiateBookingValidator, validate, bookingController.initiateBooking);
-router.post('/:bookingId/confirm', confirmBookingValidator, validate, bookingController.confirmBooking);
-router.post('/:bookingId/cancel', cancelBookingValidator, validate, bookingController.cancelBooking);
-router.get('/my-bookings', bookingController.getMyBookings);
-router.get('/:bookingId', bookingController.getBooking);
-router.get('/:movieId/shows', bookingController.getMovieShows);
-router.get('/:theaterId/shows', bookingController.getTheaterShows);
-router.get('/:showId/seats', bookingController.getShowSeats);
+// CANCEL booking
+router.post(
+  '/:bookingId/cancel',
+  authenticate,
+  cancelBookingValidator,
+  validate,
+  bookingController.cancelBooking
+);
 
-// Admin routes
-router.post('/release-expired', adminOnly, bookingController.releaseExpired);
+// GET movie bookings
+router.get(
+  '/movie/:movieId',
+  authenticate,
+  getMovieBookingsValidator,
+  validate,
+  bookingController.getMovieBookings
+);
 
 module.exports = router;
